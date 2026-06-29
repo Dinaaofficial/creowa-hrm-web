@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreowaHRM — Human Resource Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@200;400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F4F1EC;--fg:#1A1A1A;--muted:#8C8578;--accent:#0D7C66;--accent-light:#E8F5F1;--accent-dark:#095E4D;--card:#FFFFFF;--border:#E2DDD5;--sidebar-bg:#1A1D23;--sidebar-fg:#C8C5BF;--danger:#C0392B;--danger-light:#FDEDEB;--warning:#D4880F;--warning-light:#FFF8EB;--success:#0D7C66;--success-light:#E8F5F1;--info:#2C6E8A;--info-light:#EBF5FA;--radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.03);--shadow-lg:0 4px 24px rgba(0,0,0,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg);display:flex;min-height:100vh;overflow-x:hidden}
+.login-screen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:var(--sidebar-bg);overflow:hidden}
+.login-screen::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(13,124,102,.15),transparent 70%);top:-100px;right:-100px;animation:lf 8s ease-in-out infinite}
+.login-screen::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(44,110,138,.1),transparent 70%);bottom:-80px;left:-80px;animation:lf 10s ease-in-out infinite reverse}
+@keyframes lf{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-20px)}}
+.login-card{background:var(--card);border-radius:16px;padding:44px 40px;width:420px;max-width:92vw;box-shadow:0 24px 80px rgba(0,0,0,.4);position:relative;z-index:1;animation:lci .5s ease}
+@keyframes lci{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.login-brand{text-align:center;margin-bottom:32px}
+.login-brand h1{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700}
+.login-brand h1 span{color:var(--accent)}
+.login-brand p{font-size:12px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1.5px}
+.login-role-toggle{display:flex;background:var(--bg);border-radius:var(--radius-sm);padding:4px;margin-bottom:24px}
+.login-role-btn{flex:1;padding:10px;text-align:center;border:none;background:none;font-family:inherit;font-size:14px;font-weight:600;border-radius:6px;cursor:pointer;transition:all .25s;color:var(--muted)}
+.login-role-btn.active{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.form-input,.form-select,.form-textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;color:var(--fg);background:var(--card);outline:none;transition:all .2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,124,102,.1)}
+.form-input::placeholder{color:#bbb}
+.form-textarea{resize:vertical;min-height:80px}
+.login-error{background:var(--danger-light);color:var(--danger);padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;margin-bottom:16px;display:none;align-items:center;gap:8px}
+.login-error.show{display:flex}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark);box-shadow:0 4px 14px rgba(13,124,102,.3)}
+.btn-outline{background:transparent;color:var(--fg);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#A93226}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-success{background:var(--accent);color:#fff}
+.btn-success:hover{background:var(--accent-dark)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-block{width:100%;justify-content:center;padding:13px;font-size:15px}
+.login-demo{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.login-demo p{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.login-demo code{display:block;font-size:12px;color:var(--fg);background:var(--bg);padding:8px 12px;border-radius:6px;margin-bottom:4px;font-family:'Space Grotesk',monospace}
+.sidebar{width:260px;background:var(--sidebar-bg);color:var(--sidebar-fg);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s}
+.sidebar-brand{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sidebar-brand h1{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#fff;letter-spacing:-.5px}
+.sidebar-brand h1 span{color:var(--accent)}
+.sidebar-brand p{font-size:11px;color:rgba(255,255,255,.3);margin-top:4px;text-transform:uppercase;letter-spacing:1.5px}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.2);padding:12px 12px 8px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:500;transition:all .2s;margin-bottom:2px;color:var(--sidebar-fg)}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-item.active{background:var(--accent);color:#fff;box-shadow:0 2px 12px rgba(13,124,102,.35)}
+.nav-item i{width:20px;text-align:center;font-size:15px}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.2)}
+.sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,.06)}
+.sidebar-user{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--radius-sm);cursor:default}
+.sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#15A085);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.sidebar-user-info{flex:1;min-width:0}
+.sidebar-user-info .name{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-info .role{font-size:11px;color:rgba(255,255,255,.35)}
+.sidebar-logout{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.4);transition:all .2s;margin-top:8px;border:none;background:none;width:100%;font-family:inherit}
+.sidebar-logout:hover{color:var(--danger);background:rgba(192,57,43,.1)}
+.main{margin-left:260px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.menu-toggle{display:none;background:none;border:none;font-size:20px;color:var(--fg);cursor:pointer}
+.topbar-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-search{position:relative}
+.topbar-search input{background:var(--bg);border:1px solid var(--border);border-radius:100px;padding:8px 16px 8px 38px;font-size:13px;font-family:inherit;width:240px;transition:all .2s;outline:none}
+.topbar-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,124,102,.1);width:300px}
+.topbar-search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
+.topbar-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .2s;position:relative;font-size:14px}
+.topbar-btn:hover{border-color:var(--accent);color:var(--accent)}
+.topbar-btn .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid var(--card)}
+.content{padding:28px 32px;flex:1}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page{display:none;animation:fi .35s ease}
+.page.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:28px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);border:1px solid var(--border);transition:all .25s;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px}
+.stat-card:nth-child(1)::before{background:var(--accent)}
+.stat-card:nth-child(2)::before{background:var(--info)}
+.stat-card:nth-child(3)::before{background:var(--warning)}
+.stat-card:nth-child(4)::before{background:var(--danger)}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.stat-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.stat-card:nth-child(1) .stat-icon{background:var(--success-light);color:var(--accent)}
+.stat-card:nth-child(2) .stat-icon{background:var(--info-light);color:var(--info)}
+.stat-card:nth-child(3) .stat-icon{background:var(--warning-light);color:var(--warning)}
+.stat-card:nth-child(4) .stat-icon{background:var(--danger-light);color:var(--danger)}
+.stat-value{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-label{font-size:13px;color:var(--muted);font-weight:500}
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;margin-bottom:20px}
+.panel-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.panel-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600}
+.panel-body{padding:0}
+.panel-body.padded{padding:24px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:12px 20px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:14px 20px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(13,124,102,.02)}
+tbody tr:last-child td{border-bottom:none}
+.emp-cell{display:flex;align-items:center;gap:12px}
+.emp-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.emp-name{font-weight:600;font-size:14px}
+.emp-email{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge-active{background:var(--success-light);color:var(--accent)}
+.badge-leave{background:var(--warning-light);color:var(--warning)}
+.badge-absent{background:var(--danger-light);color:var(--danger)}
+.badge-late{background:#FFF3E0;color:#E65100}
+.badge-present{background:var(--success-light);color:var(--accent)}
+.badge-half-day{background:var(--info-light);color:var(--info)}
+.badge-pending{background:#F5F0E8;color:var(--muted)}
+.badge-approved{background:var(--success-light);color:var(--accent)}
+.badge-rejected{background:var(--danger-light);color:var(--danger)}
+.badge-holiday{background:#E8DAEF;color:#8E44AD}
+.badge-urgent{background:var(--danger-light);color:var(--danger)}
+.badge-important{background:var(--warning-light);color:var(--warning)}
+.badge-normal{background:var(--info-light);color:var(--info)}
+.badge-processed{background:var(--success-light);color:var(--accent)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.btn-icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);cursor:pointer;color:var(--muted);transition:all .2s;font-size:13px}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent)}
+.btn-icon.danger:hover{border-color:var(--danger);color:var(--danger)}
+.action-btns{display:flex;gap:6px}
+.filter-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filter-select,.filter-input{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;background:var(--card);color:var(--fg);outline:none;transition:border-color .2s}
+.filter-select:focus,.filter-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,124,102,.1)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.dept-card{background:var(--bg);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:all .25s;border:1px solid transparent}
+.dept-card:hover{border-color:var(--border);box-shadow:var(--shadow);transform:translateY(-2px)}
+.dept-card-accent{position:absolute;top:0;left:0;right:0;height:4px}
+.dept-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dept-card-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.dept-card-name{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;margin-bottom:4px}
+.dept-card-count{font-size:13px;color:var(--muted)}
+.dept-card-count strong{color:var(--fg);font-weight:700;font-family:'Space Grotesk',sans-serif}
+.dept-card-actions{display:flex;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.color-options{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.color-opt{width:32px;height:32px;border-radius:8px;cursor:pointer;border:2.5px solid transparent;transition:all .15s}
+.color-opt:hover{transform:scale(1.1)}
+.color-opt.selected{border-color:var(--fg);box-shadow:0 0 0 2px rgba(0,0,0,.1)}
+.clock-panel{text-align:center;padding:36px}
+.clock-time{font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:700;color:var(--fg);line-height:1;margin-bottom:6px}
+.clock-date{font-size:15px;color:var(--muted);margin-bottom:28px}
+.clock-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-clock{padding:14px 32px;border-radius:var(--radius);font-size:15px;font-weight:700;font-family:inherit;border:none;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:10px}
+.btn-clock-in{background:var(--accent);color:#fff}
+.btn-clock-in:hover{background:var(--accent-dark);box-shadow:0 6px 20px rgba(13,124,102,.35);transform:translateY(-1px)}
+.btn-clock-out{background:var(--danger);color:#fff}
+.btn-clock-out:hover{background:#A93226;box-shadow:0 6px 20px rgba(192,57,43,.35);transform:translateY(-1px)}
+.btn-clock:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.clock-status{margin-top:20px;font-size:14px;font-weight:600}
+.clock-status.clocked-in{color:var(--accent)}
+.clock-status.clocked-out{color:var(--muted)}
+.daily-banner{background:linear-gradient(135deg,var(--accent-dark),var(--accent));color:#fff;border-radius:var(--radius);padding:24px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden}
+.daily-banner::after{content:'';position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06)}
+.daily-banner-left h2{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px}
+.daily-banner-left p{font-size:14px;opacity:.85}
+.att-toggle-group{display:flex;gap:4px;flex-wrap:wrap}
+.att-toggle{padding:6px 12px;border-radius:6px;border:1.5px solid var(--border);background:var(--card);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .15s;color:var(--muted);white-space:nowrap}
+.att-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.att-toggle.sel-present{background:var(--success-light);border-color:var(--accent);color:var(--accent)}
+.att-toggle.sel-late{background:#FFF3E0;border-color:#E65100;color:#E65100}
+.att-toggle.sel-absent{background:var(--danger-light);border-color:var(--danger);color:var(--danger)}
+.att-toggle.sel-halfday{background:var(--info-light);border-color:var(--info);color:var(--info)}
+.att-toggle.sel-leave{background:var(--warning-light);border-color:var(--warning);color:var(--warning)}
+.att-toggle.sel-holiday{background:#E8DAEF;border-color:#8E44AD;color:#8E44AD}
+.time-input-sm{padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-family:'Space Grotesk',sans-serif;font-weight:500;width:100px;outline:none;transition:border-color .2s;background:var(--card)}
+.time-input-sm:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(13,124,102,.1)}
+.today-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:20px 24px}
+.today-stat{text-align:center;padding:14px 8px;border-radius:var(--radius-sm);background:var(--bg)}
+.today-stat-val{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700}
+.today-stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+.daily-row.unmarked td:first-child{position:relative}
+.daily-row.unmarked td:first-child::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--warning);border-radius:0 3px 3px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-label{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+.cal-cell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:default;transition:all .15s;border:2px solid transparent}
+.cal-cell.empty{background:transparent}
+.cal-cell.no-data{background:var(--bg);color:var(--muted)}
+.cal-cell.full{background:var(--accent-light);color:var(--accent);font-weight:700}
+.cal-cell.partial{background:var(--warning-light);color:var(--warning);font-weight:600}
+.cal-cell.low{background:var(--danger-light);color:var(--danger);font-weight:600}
+.cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 2px rgba(13,124,102,.2)}
+.cal-cell.weekend{background:#F0EDE8;color:#BBB5AA}
+.cal-cell.holiday{background:#E8DAEF;color:#8E44AD;font-weight:600}
+.cal-legend{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+.cal-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.cal-legend-dot{width:12px;height:12px;border-radius:4px}
+.leave-bal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.leave-bal-card{background:var(--bg);border-radius:var(--radius-sm);padding:16px;text-align:center;border:1px solid var(--border)}
+.leave-bal-card .lb-type{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.leave-bal-card .lb-remaining{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700}
+.leave-bal-card .lb-total{font-size:12px;color:var(--muted);margin-top:2px}
+.leave-bal-card .lb-bar{height:6px;background:var(--border);border-radius:3px;margin-top:10px;overflow:hidden}
+.leave-bal-card .lb-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+.emp-welcome{background:linear-gradient(135deg,var(--sidebar-bg),#2D3139);color:#fff;border-radius:var(--radius);padding:32px;margin-bottom:20px;position:relative;overflow:hidden}
+.emp-welcome::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(13,124,102,.15)}
+.emp-welcome h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:4px;position:relative;z-index:1}
+.emp-welcome p{opacity:.6;font-size:14px;position:relative;z-index:1}
+.emp-quick-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.emp-qs{background:var(--card);border-radius:var(--radius-sm);padding:18px;box-shadow:var(--shadow);border:1px solid var(--border);text-align:center}
+.emp-qs-val{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700}
+.emp-qs-label{font-size:12px;color:var(--muted);margin-top:2px}
+.notif-panel{position:absolute;top:50px;right:0;width:360px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-lg);border:1px solid var(--border);z-index:60;display:none;max-height:400px;overflow-y:auto}
+.notif-panel.show{display:block}
+.notif-panel-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.notif-item{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start;transition:background .15s;cursor:pointer}
+.notif-item:hover{background:var(--bg)}
+.notif-item:last-child{border-bottom:none}
+.notif-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.notif-text{flex:1;font-size:13px;line-height:1.5}
+.notif-text strong{font-weight:600}
+.notif-time{font-size:11px;color:var(--muted);margin-top:2px}
+.announcement-card{background:var(--bg);border-radius:var(--radius-sm);padding:18px;border-left:4px solid var(--accent);margin-bottom:12px;transition:all .2s}
+.announcement-card.urgent{border-left-color:var(--danger)}
+.announcement-card.important{border-left-color:var(--warning)}
+.announcement-card:hover{box-shadow:var(--shadow)}
+.announcement-meta{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.announcement-title{font-weight:700;font-size:15px;margin-bottom:6px}
+.announcement-body{font-size:13px;color:var(--muted);line-height:1.6}
+.holiday-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.holiday-card{background:var(--bg);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);display:flex;align-items:center;gap:14px;transition:all .2s}
+.holiday-card:hover{box-shadow:var(--shadow)}
+.holiday-date-box{text-align:center;min-width:52px}
+.holiday-day{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:#8E44AD}
+.holiday-month{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.holiday-name{font-size:14px;font-weight:600}
+.holiday-type{font-size:12px;color:var(--muted)}
+.chart-container{position:relative;height:260px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;animation:mbi .2s}
+.modal-overlay.show{display:flex}
+@keyframes mbi{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border-radius:var(--radius);width:100%;max-width:520px;box-shadow:0 24px 60px rgba(0,0,0,.2);animation:mi .3s;max-height:90vh;overflow-y:auto}
+@keyframes mi{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{padding:22px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600}
+.modal-close{width:32px;height:32px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .2s;font-size:14px}
+.modal-close:hover{background:var(--danger-light);color:var(--danger)}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.toast-container{position:fixed;top:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--card);border-radius:var(--radius-sm);padding:14px 20px;box-shadow:var(--shadow-lg);border-left:4px solid var(--accent);display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;animation:ti .35s;min-width:300px}
+.toast.error{border-left-color:var(--danger)}
+.toast.warning{border-left-color:var(--warning)}
+.toast i{font-size:18px}
+.toast.error i{color:var(--danger)}
+.toast.warning i{color:var(--warning)}
+.toast:not(.error):not(.warning) i{color:var(--accent)}
+@keyframes ti{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes to{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(40px)}}
+.empty-state{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty-state i{font-size:48px;margin-bottom:16px;opacity:.3}
+.empty-state p{font-size:14px}
+.mini-bars{display:flex;align-items:flex-end;gap:4px;height:40px;padding:0 20px 14px}
+.mini-bar{flex:1;border-radius:3px 3px 0 0;transition:height .4s;min-width:6px}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;display:none}
+.sidebar-overlay.show{display:block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulse{animation:pulse 2s ease-in-out infinite}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-info{flex:1}
+.setting-label{font-size:14px;font-weight:600}
+.setting-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.setting-control{min-width:140px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.main::before{content:'';position:fixed;top:0;right:0;width:500px;height:500px;background:radial-gradient(circle,rgba(13,124,102,.04) 0%,transparent 70%);pointer-events:none;z-index:0}
+.content{position:relative;z-index:1}
+
+/* ===== PAYROLL STYLES ===== */
+.payroll-banner{background:linear-gradient(135deg,#1A5276,var(--info));color:#fff;border-radius:var(--radius);padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden}
+.payroll-banner::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06)}
+.payroll-banner h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;position:relative;z-index:1}
+.payroll-banner p{opacity:.8;font-size:14px;position:relative;z-index:1}
+.payroll-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.payroll-summary-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;box-shadow:var(--shadow)}
+.payroll-summary-card .ps-label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.payroll-summary-card .ps-value{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700}
+.payroll-summary-card .ps-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.salary-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .25s;box-shadow:var(--shadow)}
+.salary-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.salary-card-header{padding:18px 20px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border);background:var(--bg)}
+.salary-card-body{padding:18px 20px}
+.salary-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px}
+.salary-row.total{border-top:2px solid var(--border);margin-top:8px;padding-top:12px;font-weight:700;font-size:15px}
+.salary-row.total .sr-val{font-family:'Space Grotesk',sans-serif;font-size:20px;color:var(--accent)}
+.salary-row .sr-label{color:var(--muted)}
+.salary-row .sr-val{font-family:'Space Grotesk',sans-serif;font-weight:600}
+.salary-row .sr-val.positive{color:var(--accent)}
+.salary-row .sr-val.negative{color:var(--danger)}
+.payslip{max-width:700px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.payslip-header{background:linear-gradient(135deg,var(--sidebar-bg),#2D3139);color:#fff;padding:28px 32px;display:flex;align-items:center;justify-content:space-between}
+.payslip-header h2{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700}
+.payslip-header .ph-sub{font-size:12px;opacity:.6}
+.payslip-body{padding:28px 32px}
+.payslip-emp-info{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;margin-bottom:24px;padding-bottom:20px;border-bottom:2px dashed var(--border)}
+.payslip-info-row{display:flex;gap:8px;font-size:13px}
+.payslip-info-row .pi-label{color:var(--muted);min-width:100px;font-weight:600}
+.payslip-section{margin-bottom:20px}
+.payslip-section-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--accent-light)}
+.payslip-line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+.payslip-line .pl-label{color:var(--muted)}
+.payslip-line .pl-val{font-family:'Space Grotesk',sans-serif;font-weight:600}
+.payslip-line.subtotal{border-top:1px solid var(--border);margin-top:6px;padding-top:8px;font-weight:700}
+.payslip-line.grand-total{background:var(--accent-light);margin:16px -32px 0;padding:14px 32px;font-size:16px;border-radius:0 0 var(--radius) var(--radius)}
+.payslip-line.grand-total .pl-val{color:var(--accent);font-size:22px;font-weight:700}
+.payslip-footer{padding:16px 32px;background:var(--bg);text-align:center;font-size:11px;color:var(--muted);border-top:1px solid var(--border)}
+.payslip-employer{margin-top:16px;padding-top:16px;border-top:2px dashed var(--border)}
+.month-selector{display:flex;align-items:center;gap:12px}
+.month-selector button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:13px}
+.month-selector button:hover{background:rgba(255,255,255,.2)}
+.month-selector span{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;min-width:160px;text-align:center}
+.form-input-currency{position:relative}
+.form-input-currency::before{content:'Rs.';position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);font-weight:600}
+.form-input-currency input{padding-left:42px}
+.salary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+
+/* Dynamic Allowance Styles */
+.allowance-list{display:flex;flex-direction:column;gap:10px}
+.allowance-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border);animation:fi .25s ease}
+.allowance-item .allowance-name-input{flex:1;padding:8px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;outline:none;background:var(--card);transition:border-color .2s}
+.allowance-item .allowance-name-input:focus{border-color:var(--accent)}
+.allowance-item .allowance-amount-input{width:130px;padding:8px 12px 8px 36px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:600;outline:none;background:var(--card);transition:border-color .2s;position:relative}
+.allowance-item .allowance-amount-input:focus{border-color:var(--accent)}
+.allowance-item .allowance-amount-wrap{position:relative}
+.allowance-item .allowance-amount-wrap::before{content:'Rs.';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);font-weight:600}
+.allowance-item .btn-remove-allowance{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--danger);transition:all .2s;font-size:12px;flex-shrink:0}
+.allowance-item .btn-remove-allowance:hover{background:var(--danger-light);border-color:var(--danger)}
+.add-allowance-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:2px dashed var(--border);border-radius:var(--radius-sm);background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);font-family:inherit;transition:all .2s;width:100%}
+.add-allowance-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-3{grid-template-columns:1fr}.emp-quick-stats{grid-template-columns:repeat(2,1fr)}.today-summary{grid-template-columns:repeat(3,1fr)}.payroll-summary-grid{grid-template-columns:repeat(2,1fr)}.salary-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-toggle{display:flex}.content{padding:20px 16px}.topbar{padding:0 16px}.topbar-search{display:none}.stats-grid{grid-template-columns:1fr 1fr}.clock-time{font-size:40px}.form-row{grid-template-columns:1fr}.today-summary{grid-template-columns:repeat(2,1fr)}.daily-banner{flex-direction:column;align-items:flex-start}.dept-grid{grid-template-columns:1fr}.notif-panel{width:calc(100vw - 32px);right:-8px}.holiday-grid{grid-template-columns:1fr}.payroll-summary-grid{grid-template-columns:1fr 1fr}.payslip-emp-info{grid-template-columns:1fr}.payslip-header{flex-direction:column;gap:12px;align-items:flex-start}}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}.att-toggle-group{flex-wrap:wrap}.emp-quick-stats{grid-template-columns:1fr 1fr}.leave-bal-grid{grid-template-columns:1fr 1fr}.today-summary{grid-template-columns:1fr 1fr}.payroll-summary-grid{grid-template-columns:1fr}.salary-grid{grid-template-columns:1fr}.allowance-item{flex-wrap:wrap}.allowance-item .allowance-amount-input{width:100%}}
+@media print{
+  body *{visibility:hidden}
+  .payslip,.payslip *{visibility:visible}
+  .payslip{position:fixed;left:0;top:0;width:100%;border:none;box-shadow:none;border-radius:0}
+  .payslip-header{border-radius:0}
+  .no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand"><h1>Creowa<span>HRM</span></h1><p>Management Suite</p></div>
+    <div class="login-role-toggle">
+      <button class="login-role-btn active" data-role="admin" onclick="switchLoginRole('admin')"><i class="fas fa-shield-halved"></i> Admin</button>
+      <button class="login-role-btn" data-role="employee" onclick="switchLoginRole('employee')"><i class="fas fa-user"></i> Employee</button>
+    </div>
+    <div id="loginError" class="login-error"><i class="fas fa-exclamation-circle"></i><span id="loginErrorMsg"></span></div>
+    <div class="form-group" id="loginUsernameGroup"><label class="form-label">Username</label><input type="text" class="form-input" id="loginUsername" placeholder="Enter admin username"></div>
+    <div class="form-group" id="loginEmailGroup" style="display:none"><label class="form-label">Email Address</label><input type="email" class="form-input" id="loginEmail" placeholder="Enter your work email"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="loginPassword" placeholder="Enter password"></div>
+    <button class="btn btn-primary btn-block" onclick="handleLogin()"><i class="fas fa-arrow-right-to-bracket"></i> Sign In</button>
+    <div class="login-demo"><p>Demo Credentials</p><code id="demoCreds">Admin: <b>admin</b> / <b>admin123</b></code></div>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><h1>Creowa<span>HRM</span></h1><p id="sidebarSubtitle">Management Suite</p></div>
+  <nav class="sidebar-nav" id="sidebarNav"></nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="sidebarUser"></div>
+    <button class="sidebar-logout" onclick="handleLogout()"><i class="fas fa-right-from-bracket"></i> Sign Out</button>
+  </div>
+</aside>
+
+<div class="main" id="mainArea">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <span class="topbar-title" id="pageTitle">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-search" id="searchWrap"><i class="fas fa-search"></i><input type="text" placeholder="Search employees..." id="globalSearch"></div>
+      <div style="position:relative">
+        <button class="topbar-btn" id="notifBtn" onclick="toggleNotifPanel()"><i class="fas fa-bell"></i><span class="dot" id="notifDot" style="display:none"></span></button>
+        <div class="notif-panel" id="notifPanel">
+          <div class="notif-panel-header"><span style="font-weight:600;font-size:14px">Notifications</span><button class="btn btn-sm btn-outline" onclick="clearNotifs()">Clear All</button></div>
+          <div id="notifList"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="content" id="contentArea"></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="empModal">
+  <div class="modal"><div class="modal-header"><span class="modal-title" id="empModalTitle">Add Employee</span><button class="modal-close" onclick="closeModal('empModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="empEditId">
+      <div class="form-row"><div class="form-group"><label class="form-label">First Name *</label><input type="text" class="form-input" id="empFirstName" placeholder="Sarah"></div><div class="form-group"><label class="form-label">Last Name *</label><input type="text" class="form-input" id="empLastName" placeholder="Chen"></div></div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input" id="empEmail" placeholder="sarah.chen@company.com"><div id="emailError" style="color:var(--danger);font-size:12px;margin-top:4px;display:none"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Department *</label><select class="form-select" id="empDept"></select></div><div class="form-group"><label class="form-label">Position *</label><input type="text" class="form-input" id="empPosition" placeholder="Senior Developer"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Join Date *</label><input type="date" class="form-input" id="empJoinDate"></div><div class="form-group"><label class="form-label">Status</label><select class="form-select" id="empStatus"><option value="Active">Active</option><option value="On Leave">On Leave</option></select></div></div>
+      <div class="form-group"><label class="form-label">Login Password *</label><input type="text" class="form-input" id="empPassword" placeholder="Minimum 4 characters" value="emp123"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('empModal')">Cancel</button><button class="btn btn-primary" onclick="saveEmployee()">Save Employee</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="deptModal">
+  <div class="modal"><div class="modal-header"><span class="modal-title" id="deptModalTitle">Add Department</span><button class="modal-close" onclick="closeModal('deptModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="deptEditId">
+      <div class="form-group"><label class="form-label">Department Name *</label><input type="text" class="form-input" id="deptName" placeholder="Research & Development"><div id="deptNameError" style="color:var(--danger);font-size:12px;margin-top:4px;display:none"></div></div>
+      <div class="form-group"><label class="form-label">Color</label><div class="color-options" id="colorOptions"></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('deptModal')">Cancel</button><button class="btn btn-primary" onclick="saveDepartment()">Save Department</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="leaveModal">
+  <div class="modal"><div class="modal-header"><span class="modal-title">Apply for Leave</span><button class="modal-close" onclick="closeModal('leaveModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Leave Type</label><select class="form-select" id="leaveType"></select></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Start Date</label><input type="date" class="form-input" id="leaveStart"></div><div class="form-group"><label class="form-label">End Date</label><input type="date" class="form-input" id="leaveEnd"></div></div>
+      <div class="form-group" id="leaveDaysInfo" style="display:none"><span style="font-size:13px;color:var(--info);font-weight:600"><i class="fas fa-info-circle"></i> <span id="leaveDaysCount"></span></span></div>
+      <div class="form-group"><label class="form-label">Reason *</label><textarea class="form-textarea" id="leaveReason" rows="3" placeholder="Brief reason for leave..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('leaveModal')">Cancel</button><button class="btn btn-primary" onclick="submitLeave()">Submit Request</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="passwordModal">
+  <div class="modal"><div class="modal-header"><span class="modal-title">Change Password</span><button class="modal-close" onclick="closeModal('passwordModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-input" id="pwCurrent" placeholder="Enter current password"></div>
+      <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-input" id="pwNew" placeholder="Minimum 4 characters"></div>
+      <div class="form-group"><label class="form-label">Confirm New Password</label><input type="password" class="form-input" id="pwConfirm" placeholder="Re-enter new password"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('passwordModal')">Cancel</button><button class="btn btn-primary" onclick="changePassword()">Update Password</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="profileModal">
+  <div class="modal"><div class="modal-header"><span class="modal-title">My Profile</span><button class="modal-close" onclick="closeModal('profileModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" id="profFirstName"></div><div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" id="profLastName"></div></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="profEmail" disabled style="background:var(--bg)"></div>
+      <div class="form-group"><label class="form-label">Position</label><input type="text" class="form-input" id="profPosition" disabled style="background:var(--bg)"></div>
+      <div class="form-group"><label class="form-label">Department</label><input type="text" class="form-input" id="profDept" disabled style="background:var(--bg)"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('profileModal')">Cancel</button><button class="btn btn-primary" onclick="saveProfile()">Save Changes</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="holidayModal">
+  <div class="modal"><div class="modal-header"><span class="modal-title" id="holidayModalTitle">Add Holiday</span><button class="modal-close" onclick="closeModal('holidayModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="holidayEditId">
+      <div class="form-group"><label class="form-label">Holiday Name *</label><input type="text" class="form-input" id="holidayName" placeholder="e.g. Independence Day"></div>
+      <div class="form-group"><label class="form-label">Date *</label><input type="date" class="form-input" id="holidayDate"></div>
+      <div class="form-group"><label class="form-label">Type</label><select class="form-select" id="holidayType"><option value="Public">Public Holiday</option><option value="Company">Company Holiday</option><option value="Optional">Optional Holiday</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('holidayModal')">Cancel</button><button class="btn btn-primary" onclick="saveHoliday()">Save Holiday</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="announceModal">
+  <div class="modal"><div class="modal-header"><span class="modal-title">Post Announcement</span><button class="modal-close" onclick="closeModal('announceModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Title *</label><input type="text" class="form-input" id="announceTitle" placeholder="e.g. Office Closed Next Monday"></div>
+      <div class="form-group"><label class="form-label">Priority</label><select class="form-select" id="announcePriority"><option value="Normal">Normal</option><option value="Important">Important</option><option value="Urgent">Urgent</option></select></div>
+      <div class="form-group"><label class="form-label">Target</label><select class="form-select" id="announceTarget"><option value="All">All Employees</option></select></div>
+      <div class="form-group"><label class="form-label">Message *</label><textarea class="form-textarea" id="announceBody" rows="4" placeholder="Write your announcement..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('announceModal')">Cancel</button><button class="btn btn-primary" onclick="saveAnnouncement()">Post Announcement</button></div>
+  </div>
+</div>
+
+<!-- PAYROLL MODAL - Dynamic Allowances, No Deductions -->
+<div class="modal-overlay" id="salaryModal">
+  <div class="modal" style="max-width:600px"><div class="modal-header"><span class="modal-title" id="salaryModalTitle">Configure Salary</span><button class="modal-close" onclick="closeModal('salaryModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="salEmpId">
+      <div id="salEmpInfo" style="margin-bottom:20px;padding:12px 16px;background:var(--bg);border-radius:var(--radius-sm);font-weight:600"></div>
+      <div class="form-group"><label class="form-label">Basic Salary (Rs.) *</label><div class="form-input-currency"><input type="number" class="form-input" id="salBasic" placeholder="100000" min="0"></div></div>
+      
+      <p style="font-size:13px;font-weight:700;color:var(--accent);margin:20px 0 12px;text-transform:uppercase;letter-spacing:.5px"><i class="fas fa-plus-circle"></i> Allowances</p>
+      <div id="allowanceList" class="allowance-list"></div>
+      <button type="button" class="add-allowance-btn" onclick="addAllowanceRow()" style="margin-top:10px"><i class="fas fa-plus"></i> Add Allowance</button>
+
+      <p style="font-size:13px;font-weight:700;color:var(--info);margin:24px 0 12px;text-transform:uppercase;letter-spacing:.5px"><i class="fas fa-university"></i> Bank Details</p>
+      <div class="form-row"><div class="form-group"><label class="form-label">Bank Name</label><input type="text" class="form-input" id="salBank" placeholder="Bank of Ceylon"></div><div class="form-group"><label class="form-label">Account Number</label><input type="text" class="form-input" id="salAccount" placeholder="1234567890"></div></div>
+      <div class="form-group"><label class="form-label">Branch</label><input type="text" class="form-input" id="salBranch" placeholder="Colombo Fort"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('salaryModal')">Cancel</button><button class="btn btn-primary" onclick="saveSalaryConfig()"><i class="fas fa-save"></i> Save Salary</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="payslipModal">
+  <div class="modal" style="max-width:740px"><div class="modal-header no-print"><span class="modal-title">Payslip</span><div class="action-btns"><button class="btn btn-sm btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print</button><button class="modal-close" onclick="closeModal('payslipModal')"><i class="fas fa-times"></i></button></div></div>
+    <div class="modal-body" style="padding:0" id="payslipContent"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ===== API CONFIGURATION ===== */
+const API = ''; // Same server, no prefix needed
+
+/* ===== API HELPER ===== */
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const data = await res.json();
+  if (!res.ok) { toast(data.error || 'Request failed', 'error'); throw new Error(data.error); }
+  return data;
+}
+
+let token = null;
+let currentUser = null;
+let currentPage = 'dashboard';
+let payrollMonth = new Date().getMonth();
+let payrollYear = new Date().getFullYear();
+
+/* Cached data for current session */
+let cache = { departments: [], employees: [], leaveTypes: [] };
+
+const DEPT_COLORS = ['#0D7C66','#2C6E8A','#D4880F','#C0392B','#8E44AD','#E67E22','#1ABC9C','#34495E','#E74C3C','#2980B9'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ===== UTILITIES ===== */
+function genId(){return 'id_'+Date.now()+'_'+Math.random().toString(36).substr(2,6)}
+function fmt(n){return new Intl.NumberFormat('en-LK').format(Math.round(n))}
+function fmtDate(d){if(!d)return'-';const dt=new Date(d+'T00:00:00');return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+function getEmpName(id){const e=cache.employees.find(x=>x.id===id);return e?e.first_name+' '+e.last_name:'Unknown'}
+function getDeptName(id){const d=cache.departments.find(x=>x.id===id);return d?d.name:'Unassigned'}
+function getDeptColor(id){const d=cache.departments.find(x=>x.id===id);return d?d.color:'#999'}
+function getEmpInitials(id){const e=cache.employees.find(x=>x.id===id);return e?(e.first_name[0]+e.last_name[0]).toUpperCase():'??'}
+function todayStr(){return new Date().toISOString().split('T')[0]}
+
+/* ===== TOAST ===== */
+function toast(msg,type){type=type||'success';const c=document.getElementById('toastContainer');const icon=type==='error'?'fa-circle-xmark':type==='warning'?'fa-triangle-exclamation':'fa-circle-check';const t=document.createElement('div');t.className='toast'+(type!=='success'?' '+type:'');t.innerHTML='<i class="fas '+icon+'"></i><span>'+msg+'</span>';c.appendChild(t);setTimeout(function(){t.style.animation='to .3s forwards';setTimeout(function(){t.remove()},300)},3000)}
+
+/* ===== MODAL ===== */
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+/* ===== NOTIFICATIONS ===== */
+function toggleNotifPanel(){var p=document.getElementById('notifPanel');p.classList.toggle('show')}
+function renderNotifList(){document.getElementById('notifList').innerHTML='<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">Real-time notifications require WebSocket setup</div>'}
+function clearNotifs(){toast('Notifications cleared');document.getElementById('notifPanel').classList.remove('show')}
+function updateNotifDot(){var dot=document.getElementById('notifDot');if(dot)dot.style.display='none'}
+
+/* ===== LOGIN ===== */
+let loginRole='admin';
+function switchLoginRole(r){loginRole=r;document.querySelectorAll('.login-role-btn').forEach(function(b){b.classList.toggle('active',b.dataset.role===r)});document.getElementById('loginUsernameGroup').style.display=r==='admin'?'block':'none';document.getElementById('loginEmailGroup').style.display=r==='employee'?'block':'none';document.getElementById('demoCreds').innerHTML=r==='admin'?'Admin: <b>admin</b> / <b>admin123</b>':'Employee: <b>sarah.chen@company.com</b> / <b>emp123</b>'}
+
+async function handleLogin(){
+  var err=document.getElementById('loginError');var msg=document.getElementById('loginErrorMsg');err.classList.remove('show');
+  try {
+    var body = loginRole === 'admin' 
+      ? { type: 'admin', username: document.getElementById('loginUsername').value.trim(), password: document.getElementById('loginPassword').value }
+      : { type: 'employee', email: document.getElementById('loginEmail').value.trim(), password: document.getElementById('loginPassword').value };
+    var data = await api('POST', '/api/auth/login', body);
+    token = data.token;
+    currentUser = data.user;
+    showApp();
+  } catch(e) {
+    msg.textContent = e.message || 'Login failed';
+    err.classList.add('show');
+  }
+}
+
+function handleLogout(){token=null;currentUser=null;document.getElementById('loginScreen').style.display='flex';document.getElementById('sidebar').style.display='none';document.getElementById('mainArea').style.display='none';document.getElementById('loginPassword').value=''}
+document.getElementById('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')handleLogin()});
+
+/* ===== APP INIT ===== */
+async function showApp(){
+  document.getElementById('loginScreen').style.display='none';document.getElementById('sidebar').style.display='flex';document.getElementById('mainArea').style.display='flex';
+  try {
+    cache.departments = await api('GET', '/api/departments');
+    cache.leaveTypes = await api('GET', '/api/leave-types');
+    if(currentUser.role==='admin') cache.employees = await api('GET', '/api/employees');
+  } catch(e) { console.error('Cache load error', e); }
+  buildSidebar();buildUserPanel();updateNotifDot();
+  if(currentUser.role==='admin')navigate('dashboard');else navigate('emp-dashboard');
+}
+
+function buildSidebar(){
+  var nav=document.getElementById('sidebarNav');
+  var pendingBadge = 0;
+  var adminItems=[{label:'MAIN',items:[{id:'dashboard',icon:'fa-grid-2',label:'Dashboard'}]},{label:'PEOPLE',items:[{id:'employees',icon:'fa-users',label:'Employees'},{id:'departments',icon:'fa-sitemap',label:'Departments'}]},{label:'TIME',items:[{id:'attendance',icon:'fa-calendar-check',label:'Attendance'},{id:'leaves',icon:'fa-plane-departure',label:'Leave Management',badge:pendingBadge},{id:'holidays',icon:'fa-umbrella-beach',label:'Holidays'}]},{label:'PAYROLL',items:[{id:'payroll',icon:'fa-money-bill-wave',label:'Payroll'}]},{label:'OTHER',items:[{id:'announcements',icon:'fa-bullhorn',label:'Announcements'},{id:'settings',icon:'fa-gear',label:'Settings'}]}];
+  var empItems=[{label:'MAIN',items:[{id:'emp-dashboard',icon:'fa-grid-2',label:'My Dashboard'}]},{label:'TIME',items:[{id:'emp-attendance',icon:'fa-calendar-check',label:'My Attendance'},{id:'emp-leaves',icon:'fa-plane-departure',label:'My Leaves'},{id:'emp-holidays',icon:'fa-umbrella-beach',label:'Holidays'}]},{label:'PAYROLL',items:[{id:'emp-payroll',icon:'fa-money-bill-wave',label:'My Payslip'}]},{label:'OTHER',items:[{id:'emp-announcements',icon:'fa-bullhorn',label:'Announcements'}]}];
+  var items=currentUser.role==='admin'?adminItems:empItems;
+  var html='';
+  items.forEach(function(group){html+='<div class="nav-label">'+group.label+'</div>';group.items.forEach(function(it){var badge=it.badge?'<span class="nav-badge">'+it.badge+'</span>':'';html+='<div class="nav-item'+(currentPage===it.id?' active':'')+'" onclick="navigate(\''+it.id+'\')"><i class="fas '+it.icon+'"></i><span>'+it.label+'</span>'+badge+'</div>'})});
+  html+='<div class="nav-label">ACCOUNT</div><div class="nav-item" onclick="openProfileModal()"><i class="fas fa-user-pen"></i><span>My Profile</span></div><div class="nav-item" onclick="openModal(\'passwordModal\')"><i class="fas fa-key"></i><span>Change Password</span></div>';
+  nav.innerHTML=html;
+}
+
+function buildUserPanel(){var u=document.getElementById('sidebarUser');var initials=currentUser.role==='admin'?'AD':getEmpInitials(currentUser.id);var role=currentUser.role==='admin'?'Administrator':'Employee';u.innerHTML='<div class="sidebar-user-avatar">'+initials+'</div><div class="sidebar-user-info"><div class="name">'+currentUser.name+'</div><div class="role">'+role+'</div></div>'}
+
+function navigate(page){currentPage=page;document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});document.querySelectorAll('.nav-item').forEach(function(n){var oc=n.getAttribute('onclick');if(oc&&oc.indexOf("'"+page+"'")!==-1)n.classList.add('active')});document.getElementById('pageTitle').textContent=getPageTitle(page);renderPage(page);document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('show')}
+
+function getPageTitle(p){var map={dashboard:'Dashboard',employees:'Employees',departments:'Departments',attendance:'Attendance',leaves:'Leave Management',holidays:'Holidays',payroll:'Payroll',announcements:'Announcements',settings:'Settings','emp-dashboard':'My Dashboard','emp-attendance':'My Attendance','emp-leaves':'My Leaves','emp-holidays':'Holidays','emp-payroll':'My Payslip','emp-announcements':'Announcements'};return map[p]||'Dashboard'}
+
+function renderPage(p){var c=document.getElementById('contentArea');var renderers={dashboard:renderDashboard,employees:renderEmployees,departments:renderDepartments,attendance:renderAttendance,leaves:renderLeaves,holidays:renderHolidays,payroll:renderPayroll,announcements:renderAnnouncements,settings:renderSettings,'emp-dashboard':renderEmpDashboard,'emp-attendance':renderEmpAttendance,'emp-leaves':renderEmpLeaves,'emp-holidays':renderEmpHolidays,'emp-payroll':renderEmpPayroll,'emp-announcements':renderEmpAnnouncements};if(renderers[p])renderers[p](c);else c.innerHTML='<div class="empty-state"><i class="fas fa-file-circle-question"></i><p>Page not found</p></div>'}
+
+/* ===== ADMIN DASHBOARD ===== */
+async function renderDashboard(c){
+  c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i><p style="margin-top:12px;color:var(--muted)">Loading dashboard...</p></div>';
+  try {
+    var data = await api('GET', '/api/dashboard');
+    var deptHtml = data.deptData.map(function(d){return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div style="width:12px;height:12px;border-radius:3px;background:'+d.color+'"></div><span style="flex:1;font-size:14px">'+d.name+'</span><span style="font-weight:700;font-family:Space Grotesk,sans-serif">'+d.count+'</span></div>'}).join('');
+    var leaveHtml = data.recentLeaves.map(function(l){return '<tr><td style="font-weight:600">'+l.employee_name+'</td><td>'+l.leave_type+'</td><td style="font-size:12px">'+fmtDate(l.start_date)+'</td><td><span class="badge badge-'+l.status.toLowerCase()+'"><span class="badge-dot"></span>'+l.status+'</span></td></tr>'}).join('');
+    c.innerHTML='<div class="stats-grid"><div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-users"></i></div></div><div class="stat-value">'+data.totalEmps+'</div><div class="stat-label">Total Employees</div></div><div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-user-check"></i></div></div><div class="stat-value">'+data.presentToday+'</div><div class="stat-label">Present Today</div></div><div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-plane-departure"></i></div></div><div class="stat-value">'+data.pendingLeaves+'</div><div class="stat-label">Pending Leaves</div></div><div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-building"></i></div></div><div class="stat-value">'+data.deptData.length+'</div><div class="stat-label">Departments</div></div></div><div class="grid-2"><div class="panel"><div class="panel-header"><span class="panel-title">Departments</span></div><div class="panel-body padded">'+deptHtml+'</div></div><div class="panel"><div class="panel-header"><span class="panel-title">Recent Leaves</span></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Type</th><th>Date</th><th>Status</th></tr></thead><tbody>'+leaveHtml+'</tbody></table></div></div></div></div>';
+  } catch(e) { c.innerHTML='<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Failed to load dashboard</p></div>'; }
+}
+
+/* ===== EMPLOYEES ===== */
+async function renderEmployees(c){
+  var search=(document.getElementById('globalSearch')?document.getElementById('globalSearch').value:'').toLowerCase();
+  c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';
+  try {
+    cache.employees = await api('GET', '/api/employees');
+    var emps = cache.employees.filter(function(e){return (e.first_name+' '+e.last_name+' '+e.email+' '+e.position).toLowerCase().indexOf(search)!==-1});
+    var rows=emps.map(function(e){var salText=e.basic_salary?fmt(e.basic_salary):'Not Set';var salBadge=e.basic_salary?'badge-active':'badge-pending';return '<tr><td><div class="emp-cell"><div class="emp-avatar" style="background:'+(e.department_color||'#999')+'">'+getEmpInitials(e.id)+'</div><div><div class="emp-name">'+e.first_name+' '+e.last_name+'</div><div class="emp-email">'+e.email+'</div></div></div></td><td>'+(e.department_name||'')+'</td><td>'+e.position+'</td><td style="font-size:13px">'+fmtDate(e.join_date)+'</td><td><span class="badge badge-'+(e.status==='Active'?'active':'leave')+'"><span class="badge-dot"></span>'+e.status+'</span></td><td><span class="badge '+salBadge+'">'+salText+'</span></td><td><div class="action-btns"><button class="btn-icon" title="Edit" onclick="openEditEmployee(\''+e.id+'\')"><i class="fas fa-pen"></i></button><button class="btn-icon" title="Configure Salary" onclick="openSalaryModal(\''+e.id+'\')"><i class="fas fa-money-bill-wave"></i></button><button class="btn-icon danger" title="Delete" onclick="deleteEmployee(\''+e.id+'\')"><i class="fas fa-trash"></i></button></div></td></tr>'}).join('');
+    c.innerHTML='<div class="panel"><div class="panel-header"><span class="panel-title">Employees ('+emps.length+')</span><button class="btn btn-primary" onclick="openAddEmployee()"><i class="fas fa-plus"></i> Add Employee</button></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Department</th><th>Position</th><th>Join Date</th><th>Status</th><th>Salary</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
+  } catch(e) { c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'; }
+}
+
+function openAddEmployee(){document.getElementById('empModalTitle').textContent='Add Employee';document.getElementById('empEditId').value='';document.getElementById('empFirstName').value='';document.getElementById('empLastName').value='';document.getElementById('empEmail').value='';document.getElementById('empPosition').value='';document.getElementById('empJoinDate').value='';document.getElementById('empStatus').value='Active';document.getElementById('empPassword').value='emp123';document.getElementById('emailError').style.display='none';var sel=document.getElementById('empDept');sel.innerHTML=cache.departments.map(function(d){return '<option value="'+d.id+'">'+d.name+'</option>'}).join('');openModal('empModal')}
+
+function openEditEmployee(id){var e=cache.employees.find(function(x){return x.id===id});if(!e)return;document.getElementById('empModalTitle').textContent='Edit Employee';document.getElementById('empEditId').value=id;document.getElementById('empFirstName').value=e.first_name;document.getElementById('empLastName').value=e.last_name;document.getElementById('empEmail').value=e.email;document.getElementById('empPosition').value=e.position;document.getElementById('empJoinDate').value=e.join_date;document.getElementById('empStatus').value=e.status;document.getElementById('empPassword').value='';document.getElementById('emailError').style.display='none';var sel=document.getElementById('empDept');sel.innerHTML=cache.departments.map(function(d){return '<option value="'+d.id+'"'+(d.id===e.department_id?' selected':'')+'>'+d.name+'</option>'}).join('');openModal('empModal')}
+
+async function saveEmployee(){var fn=document.getElementById('empFirstName').value.trim();var ln=document.getElementById('empLastName').value.trim();var em=document.getElementById('empEmail').value.trim();var dp=document.getElementById('empDept').value;var pos=document.getElementById('empPosition').value.trim();var jd=document.getElementById('empJoinDate').value;var st=document.getElementById('empStatus').value;var pw=document.getElementById('empPassword').value;if(!fn||!ln||!em||!pos||!jd){toast('Please fill all required fields','error');return}var editId=document.getElementById('empEditId').value;var body={first_name:fn,last_name:ln,email:em,department_id:dp,position:pos,join_date:jd,status:st};if(pw)body.password=pw;try{if(editId){await api('PUT','/api/employees/'+editId,body);toast('Employee updated')}else{if(!pw){toast('Password is required','error');return}await api('POST','/api/employees',body);toast('Employee added')}closeModal('empModal');cache.employees=await api('GET','/api/employees');buildSidebar();renderPage(currentPage)}catch(e){if(e.message.indexOf('Email')!==-1){document.getElementById('emailError').textContent=e.message;document.getElementById('emailError').style.display='block'}}}
+
+async function deleteEmployee(id){var e=cache.employees.find(function(x){return x.id===id});if(!e||!confirm('Delete '+e.first_name+' '+e.last_name+'?'))return;await api('DELETE','/api/employees/'+id);cache.employees=cache.employees.filter(function(x){return x.id!==id});saveData;toast('Employee deleted');renderPage(currentPage);buildSidebar()}
+
+/* ===== DEPARTMENTS ===== */
+async function renderDepartments(c){c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{cache.departments=await api('GET','/api/departments');c.innerHTML='<div class="panel"><div class="panel-header"><span class="panel-title">Departments ('+cache.departments.length+')</span><button class="btn btn-primary" onclick="openAddDept()"><i class="fas fa-plus"></i> Add Department</button></div><div class="panel-body padded"><div class="dept-grid">'+cache.departments.map(function(d){return '<div class="dept-card"><div class="dept-card-accent" style="background:'+d.color+'"></div><div class="dept-card-header"><div class="dept-card-icon" style="background:'+d.color+'"><i class="fas fa-building"></i></div></div><div class="dept-card-name">'+d.name+'</div><div class="dept-card-count"><strong>'+d.employeeCount+'</strong> employee'+(d.employeeCount!==1?'s':'')+'</div><div class="dept-card-actions"><button class="btn btn-sm btn-outline" onclick="openEditDept(\''+d.id+'\')"><i class="fas fa-pen"></i> Edit</button><button class="btn btn-sm btn-danger" onclick="deleteDept(\''+d.id+'\')"><i class="fas fa-trash"></i></button></div></div>'}).join('')+'</div></div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+
+function openAddDept(){document.getElementById('deptModalTitle').textContent='Add Department';document.getElementById('deptEditId').value='';document.getElementById('deptName').value='';document.getElementById('deptNameError').style.display='none';var co=document.getElementById('colorOptions');co.innerHTML=DEPT_COLORS.map(function(cl,i){return '<div class="color-opt'+(i===0?' selected':'')+'" style="background:'+cl+'" data-color="'+cl+'" onclick="selectDeptColor(this)"></div>'}).join('');openModal('deptModal')}
+function openEditDept(id){var d=cache.departments.find(function(x){return x.id===id});if(!d)return;document.getElementById('deptModalTitle').textContent='Edit Department';document.getElementById('deptEditId').value=id;document.getElementById('deptName').value=d.name;document.getElementById('deptNameError').style.display='none';var co=document.getElementById('colorOptions');co.innerHTML=DEPT_COLORS.map(function(cl){return '<div class="color-opt'+(cl===d.color?' selected':'')+'" style="background:'+cl+'" data-color="'+cl+'" onclick="selectDeptColor(this)"></div>'}).join('');openModal('deptModal')}
+function selectDeptColor(el){document.querySelectorAll('.color-opt').forEach(function(o){o.classList.remove('selected')});el.classList.add('selected')}
+
+async function saveDepartment(){var name=document.getElementById('deptName').value.trim();if(!name){document.getElementById('deptNameError').textContent='Name is required';document.getElementById('deptNameError').style.display='block';return}var colorEl=document.querySelector('.color-opt.selected');var color=colorEl?colorEl.dataset.color:DEPT_COLORS[0];var editId=document.getElementById('deptEditId').value;try{if(editId){await api('PUT','/api/departments/'+editId,{name:name,color:color});toast('Department updated')}else{await api('POST','/api/departments',{name:name,color:color});toast('Department added')}closeModal('deptModal');cache.departments=await api('GET','/api/departments');renderPage(currentPage)}catch(e){document.getElementById('deptNameError').textContent=e.message;document.getElementById('deptNameError').style.display='block'}}
+
+async function deleteDept(id){if(!confirm('Delete this department?'))return;await api('DELETE','/api/departments/'+id);cache.departments=cache.departments.filter(function(x){return x.id!==id});toast('Department deleted');renderPage(currentPage)}
+
+/* ===== ATTENDANCE ===== */
+async function renderAttendance(c){
+  var today=todayStr();c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';
+  try{
+    var [emps, attRecords] = await Promise.all([api('GET','/api/employees/active'), api('GET','/api/attendance/'+today).catch(function(){return[]})]);
+    var attMap={};attRecords.forEach(function(a){attMap[a.employee_id]=a});
+    var present=0,late=0,absent=0,leave=0,halfDay=0;
+    for(var k in attMap){var s=attMap[k].status;if(s==='Present')present++;else if(s==='Late')late++;else if(s==='Absent')absent++;else if(s==='Half Day')halfDay++}
+
+    var rows=emps.map(function(e){
+      var a=attMap[e.id]||{status:'',clock_in:'',clock_out:''};
+      var isOnLeave=D_leaves.some(function(l){return l.employee_id===e.id&&l.status==='Approved'&&l.start_date<=today&&l.end_date>=today});
+      /* Fallback: check from cache if leaves not loaded */
+      var curStatus=a.status;var autoLeave=false;
+      var statusHtml='<div class="att-toggle-group">';
+      ['Present','Late','Absent','Half Day'].forEach(function(st){var cls=curStatus===st?'sel-'+st.toLowerCase().replace(' ',''):'';statusHtml+='<button class="att-toggle '+cls+'" onclick="markAtt(\''+e.id+'\',\''+st+'\')">'+st+'</button>'});
+      statusHtml+='</div>';
+      return '<tr class="'+(curStatus?'':'unmarked')+'"><td><div class="emp-cell"><div class="emp-avatar" style="background:'+(e.department_color||'#999')+'">'+getEmpInitials(e.id)+'</div><div><div class="emp-name">'+e.first_name+' '+e.last_name+'</div></div></div></td><td style="font-size:13px">'+(e.department_name||'')+'</td><td>'+statusHtml+'</td><td><input type="time" class="time-input-sm" value="'+(a.clock_in||'')+'" onchange="updateClockTime(\''+e.id+'\',\'in\',this.value)"></td><td><input type="time" class="time-input-sm" value="'+(a.clock_out||'')+'" onchange="updateClockTime(\''+e.id+'\',\'out\',this.value)"></td></tr>';
+    }).join('');
+
+    c.innerHTML='<div class="daily-banner"><div class="daily-banner-left"><h2><i class="fas fa-calendar-day"></i> Daily Attendance — '+fmtDate(today)+'</h2><p>Mark attendance for all active employees</p></div></div><div class="panel"><div class="panel-body"><div class="today-summary"><div class="today-stat"><div class="today-stat-val" style="color:var(--accent)">'+present+'</div><div class="today-stat-label">Present</div></div><div class="today-stat"><div class="today-stat-val" style="color:#E65100">'+late+'</div><div class="today-stat-label">Late</div></div><div class="today-stat"><div class="today-stat-val" style="color:var(--danger)">'+absent+'</div><div class="today-stat-label">Absent</div></div><div class="today-stat"><div class="today-stat-val" style="color:var(--info)">'+halfDay+'</div><div class="today-stat-label">Half Day</div></div><div class="today-stat"><div class="today-stat-val" style="color:var(--warning)">0</div><div class="today-stat-label">On Leave</div></div></div></div></div><div class="panel"><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Department</th><th>Status</th><th>Clock In</th><th>Clock Out</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
+    /* Cache leaves for leave detection */
+    try { D_leaves = await api('GET','/api/leaves'); } catch(e) { D_leaves = []; }
+  } catch(e) { c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'; }
+}
+var D_leaves = [];
+
+async function markAtt(empId,status){var today=todayStr();try{await api('POST','/api/attendance/'+today+'/'+empId,{status:status});toast('Attendance marked');renderPage(currentPage)}catch(e){}}
+async function updateClockTime(empId,field,val){var today=todayStr();try{var a=await api('GET','/api/attendance/'+today).catch(function(){return[]});var rec=a.find(function(x){return x.employee_id===empId})||{status:'Present'};await api('POST','/api/attendance/'+today+'/'+empId,{status:rec.status,clockIn:field==='in'?val:rec.clock_in,clockOut:field==='out'?val:rec.clock_out})}catch(e){}}
+
+/* ===== LEAVES (Admin) ===== */
+async function renderLeaves(c){
+  c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';
+  try{
+    var leaves=await api('GET','/api/leaves');D_leaves=leaves;
+    var pending=leaves.filter(function(l){return l.status==='Pending'}).length;var approved=leaves.filter(function(l){return l.status==='Approved'}).length;var rejected=leaves.filter(function(l){return l.status==='Rejected'}).length;
+    var rows=leaves.map(function(l){var days=Math.ceil((new Date(l.end_date)-new Date(l.start_date))/(1000*60*60*24))+1;var actions=l.status==='Pending'?'<div class="action-btns"><button class="btn btn-sm btn-success" onclick="approveLeave(\''+l.id+'\')"><i class="fas fa-check"></i></button><button class="btn btn-sm btn-danger" onclick="rejectLeave(\''+l.id+'\')"><i class="fas fa-times"></i></button></div>':'<span style="color:var(--muted);font-size:12px">—</span>';return '<tr><td style="font-weight:600">'+(l.employee_name||getEmpName(l.employee_id))+'</td><td>'+l.leave_type+'</td><td style="font-size:13px">'+fmtDate(l.start_date)+'</td><td style="font-size:13px">'+fmtDate(l.end_date)+'</td><td style="font-weight:700">'+days+'</td><td style="font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+l.reason+'</td><td><span class="badge badge-'+l.status.toLowerCase()+'"><span class="badge-dot"></span>'+l.status+'</span></td><td>'+actions+'</td></tr>'}).join('');
+    c.innerHTML='<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)"><div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-clock"></i></div></div><div class="stat-value">'+pending+'</div><div class="stat-label">Pending</div></div><div class="stat-card"><div class="stat-header"><div class="stat-icon" style="background:var(--success-light);color:var(--accent)"><i class="fas fa-check"></i></div></div><div class="stat-value">'+approved+'</div><div class="stat-label">Approved</div></div><div class="stat-card"><div class="stat-header"><div class="stat-icon" style="background:var(--danger-light);color:var(--danger)"><i class="fas fa-times"></i></div></div><div class="stat-value">'+rejected+'</div><div class="stat-label">Rejected</div></div></div><div class="panel"><div class="panel-header"><span class="panel-title">All Leave Requests</span></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
+  }catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}
+}
+
+async function approveLeave(id){try{await api('PUT','/api/leaves/'+id+'/approve');toast('Leave approved');renderPage(currentPage);buildSidebar()}catch(e){}}
+async function rejectLeave(id){try{await api('PUT','/api/leaves/'+id+'/reject');toast('Leave rejected','warning');renderPage(currentPage);buildSidebar()}catch(e){}}
+
+/* ===== HOLIDAYS ===== */
+async function renderHolidays(c){c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{var hols=await api('GET','/api/holidays');c.innerHTML='<div class="panel"><div class="panel-header"><span class="panel-title">Holidays ('+hols.length+')</span>'+(currentUser.role==='admin'?'<button class="btn btn-primary" onclick="openAddHoliday()"><i class="fas fa-plus"></i> Add Holiday</button>':'')+'</div><div class="panel-body padded"><div class="holiday-grid">'+hols.map(function(h){var d=new Date(h.date+'T00:00:00');var day=d.getDate();var month=d.toLocaleString('en',{month:'short'});return '<div class="holiday-card"><div class="holiday-date-box"><div class="holiday-day">'+day+'</div><div class="holiday-month">'+month+'</div></div><div><div class="holiday-name">'+h.name+'</div><div class="holiday-type">'+h.type+' Holiday</div></div></div>'}).join('')+'</div></div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+function openAddHoliday(){document.getElementById('holidayModalTitle').textContent='Add Holiday';document.getElementById('holidayEditId').value='';document.getElementById('holidayName').value='';document.getElementById('holidayDate').value='';document.getElementById('holidayType').value='Public';openModal('holidayModal')}
+async function saveHoliday(){var name=document.getElementById('holidayName').value.trim();var date=document.getElementById('holidayDate').value;var type=document.getElementById('holidayType').value;if(!name||!date){toast('Please fill all fields','error');return}await api('POST','/api/holidays',{name:name,date:date,type:type});closeModal('holidayModal');toast('Holiday added');renderPage(currentPage)}
+
+/* ===== ANNOUNCEMENTS ===== */
+async function renderAnnouncements(c){c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{var anns=await api('GET','/api/announcements');c.innerHTML='<div class="panel"><div class="panel-header"><span class="panel-title">Announcements</span>'+(currentUser.role==='admin'?'<button class="btn btn-primary" onclick="openAnnounceModal()"><i class="fas fa-plus"></i> Post Announcement</button>':'')+'</div><div class="panel-body padded">'+(anns.length?anns.map(function(a){return '<div class="announcement-card '+a.priority.toLowerCase()+'"><div class="announcement-meta"><span class="badge badge-'+a.priority.toLowerCase()+'">'+a.priority+'</span><span style="font-size:12px;color:var(--muted)">'+fmtDate(a.date)+' — '+a.author+'</span></div><div class="announcement-title">'+a.title+'</div><div class="announcement-body">'+a.body+'</div></div>'}).join(''):'<div class="empty-state"><i class="fas fa-bullhorn"></i><p>No announcements yet</p></div>')+'</div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+function openAnnounceModal(){document.getElementById('announceTitle').value='';document.getElementById('announcePriority').value='Normal';document.getElementById('announceBody').value='';openModal('announceModal')}
+async function saveAnnouncement(){var title=document.getElementById('announceTitle').value.trim();var priority=document.getElementById('announcePriority').value;var body=document.getElementById('announceBody').value.trim();if(!title||!body){toast('Title and message are required','error');return}await api('POST','/api/announcements',{title:title,body:body,priority:priority});closeModal('announceModal');toast('Announcement posted');renderPage(currentPage)}
+
+/* ===== SETTINGS ===== */
+async function renderSettings(c){c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{var s=await api('GET','/api/settings');c.innerHTML='<div class="panel"><div class="panel-header"><span class="panel-title">General Settings</span></div><div class="panel-body padded"><div class="setting-row"><div class="setting-info"><div class="setting-label">Working Hours Start</div><div class="setting-desc">Default clock-in time</div></div><div class="setting-control"><input type="time" class="filter-input" id="setWHStart" value="'+(s.workingHoursStart||'09:00')+'"></div></div><div class="setting-row"><div class="setting-info"><div class="setting-label">Working Hours End</div><div class="setting-desc">Default clock-out time</div></div><div class="setting-control"><input type="time" class="filter-input" id="setWHEnd" value="'+(s.workingHoursEnd||'17:00')+'"></div></div><div class="setting-row"><div class="setting-info"><div class="setting-label">Late Threshold</div><div class="setting-desc">After this time = late</div></div><div class="setting-control"><input type="time" class="filter-input" id="setLate" value="'+(s.lateThreshold||'09:15')+'"></div></div></div></div><div class="panel" style="margin-top:12px"><div class="panel-body padded" style="text-align:right"><button class="btn btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save Settings</button></div></div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+async function saveSettings(){await api('PUT','/api/settings',{workingHoursStart:document.getElementById('setWHStart').value,workingHoursEnd:document.getElementById('setWHEnd').value,lateThreshold:document.getElementById('setLate').value});toast('Settings saved')}
+
+/* ===== EMPLOYEE DASHBOARD ===== */
+async function renderEmpDashboard(c){c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{var data=await api('GET','/api/emp-dashboard');var e=data.employee;var sc=data.salary;var usedL=0,totalL=0;data.balances.forEach(function(b){usedL+=b.used_days;totalL+=b.total_days});var balCards=cache.leaveTypes.map(function(lt){var b=data.balances.find(function(x){return x.leave_type===lt.type})||{used_days:0,total_days:lt.total_days};var rem=b.total_days-b.used_days;var pct=b.total_days?Math.round(b.used_days/b.total_days*100):0;var clr=pct>80?'var(--danger)':pct>50?'var(--warning)':'var(--accent)';return '<div class="leave-bal-card"><div class="lb-type">'+lt.type+'</div><div class="lb-remaining">'+rem+'</div><div class="lb-total">'+b.total_days+' total</div><div class="lb-bar"><div class="lb-bar-fill" style="width:'+pct+'%;background:'+clr+'"></div></div></div>'}).join('');c.innerHTML='<div class="emp-welcome"><h2>Welcome back, '+e.first_name+'!</h2><p>'+e.position+' — '+getDeptName(e.department_id)+'</p></div><div class="emp-quick-stats"><div class="emp-qs"><div class="emp-qs-val" style="color:var(--accent)">'+(totalL-usedL)+'</div><div class="emp-qs-label">Leave Days Remaining</div></div><div class="emp-qs"><div class="emp-qs-val" style="color:var(--warning)">'+usedL+'</div><div class="emp-qs-label">Leave Days Used</div></div><div class="emp-qs"><div class="emp-qs-val" style="color:var(--info)">'+(sc?fmt(sc.basic_salary):'N/A')+'</div><div class="emp-qs-label">Basic Salary (Rs.)</div></div><div class="emp-qs"><div class="emp-qs-val" style="color:var(--fg)">'+data.pendingCount+'</div><div class="emp-qs-label">Pending Requests</div></div></div><div class="panel"><div class="panel-header"><span class="panel-title">Leave Balance</span></div><div class="panel-body padded"><div class="leave-bal-grid">'+balCards+'</div></div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+
+/* ===== EMPLOYEE ATTENDANCE ===== */
+async function renderEmpAttendance(c){var now=new Date();c.innerHTML='<div class="panel"><div class="panel-body"><div class="clock-panel"><div class="clock-time" id="clockDisplay">'+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'</div><div class="clock-date">'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div><div class="clock-actions"><button class="btn-clock btn-clock-in" id="btnClockIn" onclick="empClockIn()"><i class="fas fa-right-to-bracket"></i> Clock In</button><button class="btn-clock btn-clock-out" id="btnClockOut" onclick="empClockOut()" disabled><i class="fas fa-right-from-bracket"></i> Clock Out</button></div><div class="clock-status clocked-out" id="clockStatus">Not clocked in</div></div></div></div>';try{var st=await api('GET','/api/clock-status');if(st.clock_in&&!st.clock_out){document.getElementById('btnClockIn').disabled=true;document.getElementById('btnClockOut').disabled=false;document.getElementById('clockStatus').className='clock-status clocked-in';document.getElementById('clockStatus').textContent='Clocked in at '+st.clock_in}}catch(e){}setInterval(function(){var el=document.getElementById('clockDisplay');if(el)el.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000)}
+async function empClockIn(){try{var d=await api('POST','/api/clock-in');toast('Clocked in at '+d.time);renderPage(currentPage)}catch(e){}}
+async function empClockOut(){try{var d=await api('POST','/api/clock-out');toast('Clocked out at '+d.time);renderPage(currentPage)}catch(e){}}
+
+/* ===== EMPLOYEE LEAVES ===== */
+async function renderEmpLeaves(c){c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{var [leaves,bals]=await Promise.all([api('GET','/api/leaves'),api('GET','/api/leave-balances/'+currentUser.id)]);var balCards=cache.leaveTypes.map(function(lt){var b=bals.find(function(x){return x.leave_type===lt.type})||{used_days:0,total_days:lt.total_days};var rem=b.total_days-b.used_days;var pct=b.total_days?Math.round(b.used_days/b.total_days*100):0;var clr=pct>80?'var(--danger)':pct>50?'var(--warning)':'var(--accent)';return '<div class="leave-bal-card"><div class="lb-type">'+lt.type+' ('+(lt.is_paid?'Paid':'Unpaid')+')</div><div class="lb-remaining">'+rem+'</div><div class="lb-total">'+b.total_days+' total</div><div class="lb-bar"><div class="lb-bar-fill" style="width:'+pct+'%;background:'+clr+'"></div></div></div>'}).join('');var rows=leaves.map(function(l){var days=Math.ceil((new Date(l.end_date)-new Date(l.start_date))/(1000*60*60*24))+1;return '<tr><td>'+l.leave_type+'</td><td style="font-size:13px">'+fmtDate(l.start_date)+'</td><td style="font-size:13px">'+fmtDate(l.end_date)+'</td><td style="font-weight:700">'+days+'</td><td style="font-size:13px">'+l.reason+'</td><td><span class="badge badge-'+l.status.toLowerCase()+'"><span class="badge-dot"></span>'+l.status+'</span></td></tr>'}).join('');c.innerHTML='<div class="leave-bal-grid" style="margin-bottom:24px">'+balCards+'</div><div class="panel"><div class="panel-header"><span class="panel-title">My Leave History</span><button class="btn btn-primary" onclick="openEmpLeaveModal()"><i class="fas fa-plus"></i> Apply for Leave</button></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+
+function openEmpLeaveModal(){var sel=document.getElementById('leaveType');sel.innerHTML=cache.leaveTypes.map(function(lt){return '<option value="'+lt.type+'">'+lt.type+' ('+(lt.is_paid?'Paid':'Unpaid')+')</option>'}).join('');document.getElementById('leaveStart').value='';document.getElementById('leaveEnd').value='';document.getElementById('leaveReason').value='';document.getElementById('leaveDaysInfo').style.display='none';openModal('leaveModal')}
+document.getElementById('leaveStart').addEventListener('change',calcLeaveDays);document.getElementById('leaveEnd').addEventListener('change',calcLeaveDays);
+function calcLeaveDays(){var s=document.getElementById('leaveStart').value;var e=document.getElementById('leaveEnd').value;if(s&&e){var days=Math.ceil((new Date(e)-new Date(s))/(1000*60*60*24))+1;document.getElementById('leaveDaysCount').textContent=days+' day'+(days>1?'s':'')+' selected';document.getElementById('leaveDaysInfo').style.display='block'}}
+async function submitLeave(){var type=document.getElementById('leaveType').value;var start=document.getElementById('leaveStart').value;var end=document.getElementById('leaveEnd').value;var reason=document.getElementById('leaveReason').value.trim();if(!start||!end||!reason){toast('Please fill all fields','error');return}if(new Date(end)<new Date(start)){toast('End date must be after start date','error');return}await api('POST','/api/leaves',{leave_type:type,start_date:start,end_date:end,reason:reason});closeModal('leaveModal');toast('Leave request submitted');renderPage(currentPage)}
+
+/* ===== EMPLOYEE HOLIDAYS & ANNOUNCEMENTS ===== */
+function renderEmpHolidays(c){renderHolidays(c)}
+function renderEmpAnnouncements(c){renderAnnouncements(c)}
+
+/* ===== PROFILE ===== */
+async function openProfileModal(){if(!currentUser.id){toast('Profile not available','error');return}try{var emps=await api('GET','/api/employees');var e=emps.find(function(x){return x.id===currentUser.id});if(!e)return;document.getElementById('profFirstName').value=e.first_name;document.getElementById('profLastName').value=e.last_name;document.getElementById('profEmail').value=e.email;document.getElementById('profPosition').value=e.position;document.getElementById('profDept').value=e.department_name||'';openModal('profileModal')}catch(e){}}
+async function saveProfile(){var fn=document.getElementById('profFirstName').value.trim();var ln=document.getElementById('profLastName').value.trim();if(!fn||!ln){toast('Names required','error');return}var d=await api('PUT','/api/profile',{first_name:fn,last_name:ln});currentUser.name=d.name;buildUserPanel();closeModal('profileModal');toast('Profile updated')}
+
+/* ===== PASSWORD ===== */
+async function changePassword(){var cur=document.getElementById('pwCurrent').value;var nw=document.getElementById('pwNew').value;var cn=document.getElementById('pwConfirm').value;if(!cur||!nw||!cn){toast('Please fill all fields','error');return}if(nw.length<4){toast('New password min 4 chars','error');return}if(nw!==cn){toast('Passwords do not match','error');return}await api('POST','/api/auth/change-password',{currentPassword:cur,newPassword:nw});closeModal('passwordModal');toast('Password changed');document.getElementById('pwCurrent').value='';document.getElementById('pwNew').value='';document.getElementById('pwConfirm').value=''}
+
+/* ===== PAYROLL ===== */
+async function openSalaryModal(empId){var e=cache.employees.find(function(x){return x.id===empId});if(!e)return;document.getElementById('salaryModalTitle').textContent='Configure Salary';document.getElementById('salEmpId').value=empId;document.getElementById('salEmpInfo').innerHTML='<span style="color:'+(e.department_color||'#999')+';margin-right:8px"><i class="fas fa-user"></i></span> '+e.first_name+' '+e.last_name+' — '+e.position;var list=document.getElementById('allowanceList');list.innerHTML='';try{var sc=await api('GET','/api/salary/'+empId);document.getElementById('salBasic').value=sc?sc.basic_salary:'';document.getElementById('salBank').value=sc?sc.bank_name:'';document.getElementById('salAccount').value=sc?sc.account_number:'';document.getElementById('salBranch').value=sc?sc.branch:'';if(sc&&sc.allowances&&sc.allowances.length>0){sc.allowances.forEach(function(a){addAllowanceRow(a.name,a.amount)})}else{addAllowanceRow('',0)}}catch(e){document.getElementById('salBasic').value='';document.getElementById('salBank').value='';document.getElementById('salAccount').value='';document.getElementById('salBranch').value='';addAllowanceRow('',0)}openModal('salaryModal')}
+
+function addAllowanceRow(name,amount){var list=document.getElementById('allowanceList');var div=document.createElement('div');div.className='allowance-item';div.innerHTML='<input type="text" class="allowance-name-input" placeholder="Allowance name" value="'+(name||'')+'"><div class="allowance-amount-wrap"><input type="number" class="allowance-amount-input" placeholder="0" min="0" value="'+(amount||0)+'"></div><button type="button" class="btn-remove-allowance" onclick="removeAllowanceRow(this)" title="Remove"><i class="fas fa-times"></i></button>';list.appendChild(div)}
+function removeAllowanceRow(btn){btn.closest('.allowance-item').remove()}
+
+async function saveSalaryConfig(){var empId=document.getElementById('salEmpId').value;var basic=parseFloat(document.getElementById('salBasic').value)||0;if(basic<=0){toast('Basic salary must be > 0','error');return}var items=document.querySelectorAll('#allowanceList .allowance-item');var allowances=[];for(var i=0;i<items.length;i++){var n=items[i].querySelector('.allowance-name-input').value.trim();var a=parseFloat(items[i].querySelector('.allowance-amount-input').value)||0;if(n&&a>0)allowances.push({name:n,amount:a})}await api('POST','/api/salary/'+empId,{basic_salary:basic,allowances:allowances,bank_name:document.getElementById('salBank').value.trim(),account_number:document.getElementById('salAccount').value.trim(),branch:document.getElementById('salBranch').value.trim()});closeModal('salaryModal');toast('Salary saved');renderPage(currentPage)}
+
+async function renderPayroll(c){c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{var data=await api('GET','/api/payroll/'+payrollMonth+'/'+payrollYear);var monthName=MONTHS[payrollMonth];var cards=data.employees.map(function(e){var alRows=e.allowances.map(function(a){return '<div class="salary-row"><span class="sr-label">'+a.name+'</span><span class="sr-val positive">+ Rs. '+fmt(a.amount)+'</span></div>'}).join('');var leaveRow=e.unpaid_days>0?'<div class="salary-row"><span class="sr-label">Leave Deduction ('+e.unpaid_days+' day'+(e.unpaid_days>1?'s':'')+' &times; Rs. '+fmt(e.daily_rate)+')</span><span class="sr-val negative">- Rs. '+fmt(e.leave_deduction)+'</span></div>':'<div class="salary-row"><span class="sr-label">Leave Deduction</span><span class="sr-val" style="color:var(--muted)">None</span></div>';return '<div class="salary-card"><div class="salary-card-header"><div class="emp-avatar" style="background:'+(e.department_color||'#999')+'">'+getEmpInitials(e.id)+'</div><div style="flex:1"><div style="font-weight:700;font-size:14px">'+e.first_name+' '+e.last_name+'</div><div style="font-size:12px;color:var(--muted)">'+e.position+'</div></div><button class="btn btn-sm btn-outline" onclick="openSalaryModal(\''+e.id+'\')"><i class="fas fa-pen"></i></button></div><div class="salary-card-body"><div class="salary-row"><span class="sr-label">Basic Salary</span><span class="sr-val">Rs. '+fmt(e.basic_salary)+'</span></div>'+alRows+'<div class="salary-row"><span class="sr-label">Total Allowances</span><span class="sr-val positive">Rs. '+fmt(e.total_allowances)+'</span></div><div class="salary-row"><span class="sr-label">Gross Pay</span><span class="sr-val" style="color:var(--fg);font-weight:700">Rs. '+fmt(e.gross_pay)+'</span></div>'+leaveRow+'<div class="salary-row total"><span>Net Pay</span><span class="sr-val">Rs. '+fmt(e.net_pay)+'</span></div><div style="margin-top:12px"><button class="btn btn-sm btn-primary" onclick="viewPayslip(\''+e.id+'\')"><i class="fas fa-file-invoice"></i> View Payslip</button></div></div></div>'}).join('');c.innerHTML='<div class="payroll-banner"><div><h2><i class="fas fa-money-bill-wave"></i> Payroll Management</h2><p>Configure salaries and generate payslips</p></div><div class="month-selector"><button onclick="changePayrollMonth(-1)"><i class="fas fa-chevron-left"></i></button><span>'+monthName+' '+payrollYear+'</span><button onclick="changePayrollMonth(1)"><i class="fas fa-chevron-right"></i></button></div></div><div class="payroll-summary-grid"><div class="payroll-summary-card"><div class="ps-label">Total Employees</div><div class="ps-value">'+data.employees.length+'</div><div class="ps-sub">with salary configured</div></div><div class="payroll-summary-card"><div class="ps-label">Total Gross Pay</div><div class="ps-value" style="color:var(--accent)">Rs. '+fmt(data.totals.gross)+'</div><div class="ps-sub">Basic + Allowances</div></div><div class="payroll-summary-card"><div class="ps-label">Leave Deductions</div><div class="ps-value" style="color:var(--danger)">Rs. '+fmt(data.totals.deductions)+'</div><div class="ps-sub">Unpaid leave only</div></div><div class="payroll-summary-card"><div class="ps-label">Total Net Pay</div><div class="ps-value" style="color:var(--info)">Rs. '+fmt(data.totals.net)+'</div><div class="ps-sub">After deductions</div></div></div><div class="panel"><div class="panel-header"><span class="panel-title">Salary Overview — '+monthName+' '+payrollYear+'</span></div><div class="panel-body"><div class="salary-grid">'+cards+'</div></div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+
+function changePayrollMonth(dir){payrollMonth+=dir;if(payrollMonth>11){payrollMonth=0;payrollYear++}if(payrollMonth<0){payrollMonth=11;payrollYear--}renderPage('payroll')}
+
+async function viewPayslip(empId){try{var [payData,emps]=await Promise.all([api('GET','/api/payroll/'+payrollMonth+'/'+payrollYear),api('GET','/api/employees')]);var e=payData.employees.find(function(x){return x.id===empId});if(!e){toast('No data','error');return}var empFull=emps.find(function(x){return x.id===empId});var monthName=MONTHS[payrollMonth];var alLines=e.allowances.map(function(a){return '<div class="payslip-line"><span class="pl-label">'+a.name+'</span><span class="pl-val">Rs. '+fmt(a.amount)+'</span></div>'}).join('');var alSub=e.allowances.length>0?'<div class="payslip-line subtotal"><span>Total Allowances</span><span class="pl-val">Rs. '+fmt(e.total_allowances)+'</span></div>':'';var dedLines=e.unpaid_days>0?'<div class="payslip-line"><span class="pl-label">Unpaid Leave ('+e.unpaid_days+' day'+(e.unpaid_days>1?'s':'')+')</span><span class="pl-val" style="color:var(--danger)">- Rs. '+fmt(e.leave_deduction)+'</span></div><div class="payslip-line" style="font-size:11px;color:var(--muted)"><span>Daily Rate: Rs. '+fmt(e.daily_rate)+' ('+e.working_days+' working days)</span><span></span></div><div class="payslip-line subtotal"><span>Total Deductions</span><span class="pl-val" style="color:var(--danger)">- Rs. '+fmt(e.leave_deduction)+'</span></div>':'<div class="payslip-line"><span class="pl-label" style="color:var(--accent)">No leave deductions this month</span><span class="pl-val">Rs. 0</span></div><div class="payslip-line subtotal"><span>Total Deductions</span><span class="pl-val">Rs. 0</span></div>';document.getElementById('payslipContent').innerHTML='<div class="payslip"><div class="payslip-header"><div><h2>CreowaHRM</h2><div class="ph-sub">Payslip for '+monthName+' '+payrollYear+'</div></div><div style="text-align:right"><div style="font-size:12px;opacity:.6">Generated: '+fmtDate(todayStr())+'</div><div style="font-size:12px;opacity:.6">ID: '+empId.toUpperCase()+'</div></div></div><div class="payslip-body"><div class="payslip-emp-info"><div class="payslip-info-row"><span class="pi-label">Name:</span><span>'+e.first_name+' '+e.last_name+'</span></div><div class="payslip-info-row"><span class="pi-label">Department:</span><span>'+(e.department_name||'')+'</span></div><div class="payslip-info-row"><span class="pi-label">Position:</span><span>'+e.position+'</span></div><div class="payslip-info-row"><span class="pi-label">Join Date:</span><span>'+(empFull?fmtDate(empFull.join_date):'')+'</span></div></div><div class="payslip-section"><div class="payslip-section-title">Earnings</div><div class="payslip-line"><span class="pl-label">Basic Salary</span><span class="pl-val">Rs. '+fmt(e.basic_salary)+'</span></div>'+alLines+alSub+'<div class="payslip-line subtotal"><span>Gross Pay</span><span class="pl-val">Rs. '+fmt(e.gross_pay)+'</span></div></div><div class="payslip-section"><div class="payslip-section-title" style="color:var(--danger);border-color:var(--danger-light)">Deductions (Leave Only)</div>'+dedLines+'</div><div class="payslip-line grand-total"><span>Net Pay</span><span class="pl-val">Rs. '+fmt(e.net_pay)+'</span></div><div class="payslip-employer"><div class="payslip-section-title" style="color:var(--muted);border-color:var(--border)">Bank Details</div><div class="payslip-line"><span class="pl-label">Bank</span><span class="pl-val">'+(e.bank_name||'N/A')+'</span></div><div class="payslip-line"><span class="pl-label">Account No.</span><span class="pl-val">'+(e.account_number||'N/A')+'</span></div><div class="payslip-line"><span class="pl-label">Branch</span><span class="pl-val">'+(e.branch||'N/A')+'</span></div></div></div><div class="payslip-footer">This is a system-generated payslip from CreowaHRM. For queries, contact the HR department.</div></div>';openModal('payslipModal')}catch(e){toast('Failed to generate payslip','error')}}
+
+async function renderEmpPayroll(c){if(!currentUser.id)return;c.innerHTML='<div style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--muted)"></i></div>';try{var sc=await api('GET','/api/salary/'+currentUser.id);if(!sc){c.innerHTML='<div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>Your salary has not been configured yet. Please contact HR.</p></div>';return}var data=await api('GET','/api/payroll/'+payrollMonth+'/'+payrollYear);var e=data.employees.find(function(x){return x.id===currentUser.id});if(!e){c.innerHTML='<div class="empty-state"><p>No payroll data for this month</p></div>';return}var monthName=MONTHS[payrollMonth];var alRows=e.allowances.map(function(a){return '<div class="salary-row"><span class="sr-label">'+a.name+'</span><span class="sr-val positive">+ Rs. '+fmt(a.amount)+'</span></div>'}).join('');var leaveRow=e.unpaid_days>0?'<div class="salary-row"><span class="sr-label">Leave Deduction ('+e.unpaid_days+' day'+(e.unpaid_days>1?'s':'')+' &times; Rs. '+fmt(e.daily_rate)+')</span><span class="sr-val negative">- Rs. '+fmt(e.leave_deduction)+'</span></div>':'<div class="salary-row"><span class="sr-label">Leave Deduction</span><span class="sr-val" style="color:var(--muted)">None</span></div>';c.innerHTML='<div class="payroll-banner"><div><h2><i class="fas fa-file-invoice-dollar"></i> My Payslip</h2><p>View your monthly salary breakdown</p></div><div class="month-selector"><button onclick="payrollMonth--;if(payrollMonth<0){payrollMonth=11;payrollYear--}renderPage(\'emp-payroll\')"><i class="fas fa-chevron-left"></i></button><span>'+monthName+' '+payrollYear+'</span><button onclick="payrollMonth++;if(payrollMonth>11){payrollMonth=0;payrollYear++}renderPage(\'emp-payroll\')"><i class="fas fa-chevron-right"></i></button></div></div><div style="max-width:500px;margin:0 auto"><div class="salary-card"><div class="salary-card-header"><div class="emp-avatar" style="background:'+(e.department_color||'#999')+'">'+getEmpInitials(e.id)+'</div><div><div style="font-weight:700;font-size:14px">'+e.first_name+' '+e.last_name+'</div><div style="font-size:12px;color:var(--muted)">'+e.position+'</div></div></div><div class="salary-card-body"><div class="salary-row"><span class="sr-label">Basic Salary</span><span class="sr-val">Rs. '+fmt(e.basic_salary)+'</span></div>'+alRows+'<div class="salary-row"><span class="sr-label">Total Allowances</span><span class="sr-val positive">Rs. '+fmt(e.total_allowances)+'</span></div><div class="salary-row"><span class="sr-label">Gross Pay</span><span class="sr-val" style="color:var(--fg);font-weight:700">Rs. '+fmt(e.gross_pay)+'</span></div>'+leaveRow+'<div class="salary-row total"><span>Net Pay</span><span class="sr-val">Rs. '+fmt(e.net_pay)+'</span></div><div style="margin-top:16px"><button class="btn btn-primary" onclick="viewPayslip(\''+e.id+'\')"><i class="fas fa-file-invoice"></i> View Full Payslip</button></div></div></div></div>'}catch(e){c.innerHTML='<div class="empty-state"><p>Failed to load</p></div>'}}
+
+/* ===== GLOBAL EVENTS ===== */
+document.getElementById('globalSearch').addEventListener('input',function(){if(currentPage==='employees')renderPage('employees')});
+document.getElementById('menuToggle').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('show')});
+document.getElementById('sidebarOverlay').addEventListener('click',function(){document.getElementById('sidebar').classList.remove('open');this.classList.remove('show')});
+document.addEventListener('click',function(e){var p=document.getElementById('notifPanel');var b=document.getElementById('notifBtn');if(p&&!p.contains(e.target)&&!b.contains(e.target))p.classList.remove('show')});
+</script>
+</body>
+</html>
